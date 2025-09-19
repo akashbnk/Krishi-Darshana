@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Darshana - Crop Recommendation and Yield Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #81c784;
+            --bg-color: #f4fff6;
+            --card-bg: #ffffff;
+            --text-color: #222;
+            --accent-color: #aed581;
+            --shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        header {
+            background: linear-gradient(to right, #2e7d32, #66bb6a);
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .section:hover {
+            transform: translateY(-4px);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.2rem;
+        }
+
+        .sensor-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .sensor-card {
+            background: var(--accent-color);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .sensor-card:hover {
+            transform: scale(1.05);
+        }
+
+        .sensor-card h3 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sensor-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+
+        canvas {
+            margin-top: 2rem;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: var(--border-radius);
+            margin-top: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        footer {
+            background-color: #2e7d32;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 1rem;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Krishi Darshana</h1>
+        <p>IOT Based Web Portal for Crop Recommendation and Yield Prediction using ML</p>
+    </header>
+
+    <div class="container">
+        <div class="section">
+            <h2>🌱 Real-time Soil Sensor Data</h2>
+            <div class="sensor-data">
+                <div class="sensor-card">
+                    <h3>Soil Moisture</h3>
+                    <div id="moisture" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Soil pH</h3>
+                    <div id="ph" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Nitrogen (N)</h3>
+                    <div id="nitrogen" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Phosphorus (P)</h3>
+                    <div id="phosphorus" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Potassium (K)</h3>
+                    <div id="potassium" class="sensor-value">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🌾 Crop Recommendation</h2>
+            <p>Our system analyzes real-time soil parameters, local climate, and past agricultural data using IoT and ML to recommend the most suitable crops tailored to your farm’s specific conditions.</p>
+        </div>
+
+        <div class="section">
+            <h2>📈 Yield Prediction</h2>
+            <p>Using predictive analytics and live data, we provide yield forecasts to help farmers optimize harvest timing and maximize productivity.</p>
+        </div>
+
+        <div class="section">
+            <h2>📊 Predicted Yield Graph</h2>
+            <canvas id="yieldChart"></canvas>
+        </div>
+
+        <div class="section">
+            <h2>🌦️ Live Weather Map</h2>
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 Krishi Darshana. Empowering Agriculture with Technology.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        const ctx = document.getElementById('yieldChart').getContext('2d');
+        const yieldChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Predicted Yield (kg/ha)',
+                    data: [1200, 1500, 1800, 1600, 2000, 2100],
+                    borderColor: 'rgba(46, 125, 50, 1)',
+                    backgroundColor: 'rgba(129, 199, 132, 0.3)',
+                    borderWidth: 3,
+                    pointRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Yield (kg/ha)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Month'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#2e7d32',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        function updateSensorData() {
+            fetch('https://example.com/api/soil-data')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('moisture').textContent = data.moisture + '%';
+                    document.getElementById('ph').textContent = data.ph;
+                    document.getElementById('nitrogen').textContent = data.nitrogen + ' mg/kg';
+                    document.getElementById('phosphorus').textContent = data.phosphorus + ' mg/kg';
+                    document.getElementById('potassium').textContent = data.potassium + ' mg/kg';
+                })
+                .catch(err => {
+                    console.error('Failed to fetch sensor data:', err);
+                });
+        }
+
+        setInterval(updateSensorData, 5000);
+
+        // Leaflet Map Init
+        const map = L.map('map').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Add weather layer from a 3rd-party API or service if needed (e.g., OpenWeatherMap)
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Darshana - Crop Recommendation and Yield Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-color: #388e3c;
+            --secondary-color: #81c784;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --accent-color: #aed581;
+            --shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --button-bg: #388e3c;
+            --button-hover-bg: #66bb6a;
+            --button-text-color: #fff;
+            --card-hover-color: #f1f8e9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--button-text-color);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-bottom: 5px solid var(--secondary-color);
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        nav {
+            background-color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        nav button {
+            background-color: var(--button-bg);
+            color: var(--button-text-color);
+            border: none;
+            padding: 0.8rem 1.6rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        nav button:hover {
+            background-color: var(--button-hover-bg);
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .section:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+        }
+
+        .sensor-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .sensor-card {
+            background: var(--accent-color);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease-in-out, background-color 0.3s ease;
+        }
+
+        .sensor-card:hover {
+            transform: scale(1.05);
+            background-color: var(--card-hover-color);
+        }
+
+        .sensor-card h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sensor-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c6b2f;
+        }
+
+        canvas {
+            margin-top: 2rem;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: var(--button-text-color);
+            text-align: center;
+            padding: 2rem;
+            font-size: 1rem;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        footer p {
+            font-weight: 400;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Krishi Darshana</h1>
+        <p>IOT Based Web Portal for Crop Recommendation and Yield Prediction using ML</p>
+    </header>
+
+    <nav>
+        <button onclick="scrollToSection('soil')">Soil Data</button>
+        <button onclick="scrollToSection('crop')">Crop Recommendation</button>
+        <button onclick="scrollToSection('yield')">Yield Prediction</button>
+        <button onclick="scrollToSection('graph')">Yield Graph</button>
+    </nav>
+
+    <div class="container">
+        <div class="section" id="soil">
+            <h2>🌱 Real-time Soil Sensor Data</h2>
+            <div class="sensor-data">
+                <div class="sensor-card">
+                    <h3>Soil Moisture</h3>
+                    <div id="moisture" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Soil pH</h3>
+                    <div id="ph" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Nitrogen (N)</h3>
+                    <div id="nitrogen" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Phosphorus (P)</h3>
+                    <div id="phosphorus" class="sensor-value">--</div>
+                </div>
+                <div class="sensor-card">
+                    <h3>Potassium (K)</h3>
+                    <div id="potassium" class="sensor-value">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="crop">
+            <h2>🌾 Crop Recommendation</h2>
+            <p>Our system analyzes real-time soil parameters, local climate, and past agricultural data using IoT and ML to recommend the most suitable crops tailored to your farm’s specific conditions.</p>
+        </div>
+
+        <div class="section" id="yield">
+            <h2>📈 Yield Prediction</h2>
+            <p>Using predictive analytics and live data, we provide yield forecasts to help farmers optimize harvest timing and maximize productivity.</p>
+        </div>
+
+        <div class="section" id="graph">
+            <h2>📊 Predicted Yield Graph</h2>
+            <canvas id="yieldChart"></canvas>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Krishi Darshana. Empowering Agriculture with Technology.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('yieldChart').getContext('2d');
+        const yieldChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Predicted Yield (kg/ha)',
+                    data: [1200, 1500, 1800, 1600, 2000, 2100],
+                    borderColor: 'rgba(46, 125, 50, 1)',
+                    backgroundColor: 'rgba(129, 199, 132, 0.3)',
+                    borderWidth: 3,
+                    pointRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Yield (kg/ha)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Month'
+                        }
+                    }
+                }
+            }
+        });
+
+        function scrollToSection(id) {
+            const section = document.getElementById(id);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>

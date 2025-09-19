@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Darshana</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #2e7d32;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #388e3c;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .form-section, .result-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .result {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Krishi Darshana</h1>
+        <p>IOT Based Web Portal for Crop Recommendation and Yield Prediction using ML</p>
+    </header>
+
+    <nav>
+        <a href="#crop-recommendation">Crop Recommendation</a>
+        <a href="#yield-prediction">Yield Prediction</a>
+    </nav>
+
+    <div class="container">
+        <section id="crop-recommendation" class="form-section">
+            <h2>Crop Recommendation</h2>
+            <form id="cropForm">
+                <label>Soil Type:</label><br>
+                <select id="soil">
+                    <option value="loamy">Loamy</option>
+                    <option value="clay">Clay</option>
+                    <option value="sandy">Sandy</option>
+                </select><br>
+
+                <label>Temperature (°C):</label><br>
+                <input type="number" id="temperature" required><br>
+
+                <label>Rainfall (mm):</label><br>
+                <input type="number" id="rainfall" required><br>
+
+                <button type="button" onclick="recommendCrop()">Recommend Crop</button>
+            </form>
+            <div class="result" id="cropResult"></div>
+        </section>
+
+        <section id="yield-prediction" class="form-section">
+            <h2>Yield Prediction</h2>
+            <form id="yieldForm">
+                <label>Crop:</label><br>
+                <select id="crop">
+                    <option value="rice">Rice</option>
+                    <option value="wheat">Wheat</option>
+                    <option value="maize">Maize</option>
+                </select><br>
+
+                <label>Area (hectares):</label><br>
+                <input type="number" id="area" required><br>
+
+                <label>Fertilizer Use (kg/ha):</label><br>
+                <input type="number" id="fertilizer" required><br>
+
+                <button type="button" onclick="predictYield()">Predict Yield</button>
+            </form>
+            <div class="result" id="yieldResult"></div>
+        </section>
+    </div>
+
+    <script>
+        function recommendCrop() {
+            const soil = document.getElementById('soil').value;
+            const temperature = parseFloat(document.getElementById('temperature').value);
+            const rainfall = parseFloat(document.getElementById('rainfall').value);
+
+            // Mock logic for crop recommendation
+            let recommendation = 'Wheat';
+            if (soil === 'loamy' && temperature > 25 && rainfall > 200) {
+                recommendation = 'Rice';
+            } else if (soil === 'sandy' && temperature > 30) {
+                recommendation = 'Maize';
+            }
+
+            document.getElementById('cropResult').innerText = `Recommended Crop: ${recommendation}`;
+        }
+
+        function predictYield() {
+            const crop = document.getElementById('crop').value;
+            const area = parseFloat(document.getElementById('area').value);
+            const fertilizer = parseFloat(document.getElementById('fertilizer').value);
+
+            // Mock logic for yield prediction
+            let yieldPerHectare = 2;
+            if (crop === 'rice') {
+                yieldPerHectare = 3.5;
+            } else if (crop === 'wheat') {
+                yieldPerHectare = 2.8;
+            } else if (crop === 'maize') {
+                yieldPerHectare = 4.2;
+            }
+
+            const totalYield = yieldPerHectare * area + (fertilizer * 0.1);
+            document.getElementById('yieldResult').innerText = `Predicted Yield: ${totalYield.toFixed(2)} tons`;
+        }
+    </script>
+</body>
+
+</html>
